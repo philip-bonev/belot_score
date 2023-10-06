@@ -1,0 +1,29 @@
+name: belot_score
+description: Belot Score Helper.
+publish_to: 'none' # Remove this line if you wish to publish to pub.dev
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.0.6 <4.0.0'
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+
+  intl:
+  cupertino_icons: ^1.0.2
+  hive:
+  hive_flutter:
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints:
+  hive_generator:
+  build_runner: any
+flutter:
+  uses-material-design: true
+  generate: true
+  assets:
+    - assets/

@@ -1,0 +1,13 @@
+{
+    "appTitle": "Белот Помощник",
+    "fabAdd": "Добавяне",
+    "fabReset": "Изчистване",
+    "fabFinishGame": "Приключване на игра",
+    "scoreTitle": "Точки",
+    "scoreLeft": "Ние",
+    "scoreRight": "Вие",
+    "buttonOk": "ОК",
+    "buttonCancel": "Отказ",
+    "rowScoreEdit": "Редакция",
+    "rowScoreDelete": "Изтриване"
+}

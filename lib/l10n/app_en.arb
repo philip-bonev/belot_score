@@ -1,0 +1,13 @@
+{
+    "appTitle": "Belot Helper",
+    "fabAdd": "Add",
+    "fabReset": "Reset",
+    "fabFinishGame": "Finish game",
+    "scoreTitle": "Points",
+    "scoreLeft": "Left points",
+    "scoreRight": "Right points",
+    "buttonOk": "OK",
+    "buttonCancel": "Cancel",
+    "rowScoreEdit": "Edit",
+    "rowScoreDelete": "Delete"
+}
