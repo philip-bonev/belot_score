@@ -1,10 +1,9 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:belot_score/Score.dart';
 import 'package:belot_score/inputpointsdialog.dart';
 import 'package:belot_score/gamesbloc.dart';
-import 'package:flutter/material.dart';
 import 'package:belot_score/rowscore.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
-import 'package:belot_score/Score.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
