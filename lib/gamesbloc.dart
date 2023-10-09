@@ -10,6 +10,16 @@ class GamesBloc {
   GamesBloc() {
     WidgetsFlutterBinding.ensureInitialized();
     boxScore = Hive.box<Score>('scoreBox');
+    if (boxScore.length > 0) {
+      for (int iter = 0; iter < boxScore.length; iter++) {
+        var tmp = boxScore.getAt(iter);
+        if (tmp == null) {
+          continue;
+        }
+        score.left += tmp.left;
+        score.left += tmp.left;
+      }
+    }
   }
 
   Box<Score> getBoxScore() {
