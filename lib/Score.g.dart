@@ -1,4 +1,5 @@
-// GENERATED CODE - DO NOT MODIFY BY HANDimport 'package:flutter/material.dart';
+// GENERATED CODE - DO NOT MODIFY BY HAND
+import 'package:flutter/material.dart';
 import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
