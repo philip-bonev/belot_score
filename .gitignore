@@ -59,6 +59,7 @@ analysis_benchmark.json
 .pub-cache/
 .pub/
 build/
+lib/l10n/app_localization*.dart
 flutter_*.png
 linked_*.ds
 unlinked.ds
