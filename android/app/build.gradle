@@ -25,8 +25,8 @@ if (flutterVersionName == null) {
 
 android {
     namespace = "com.example.belot_score"
+    compileSdk 36
     // compileSdk = flutter.compileSdkVersion
-    compileSdk = 36
     // ndkVersion = flutter.ndkVersion
     ndkVersion = "28.1.13356709"
 
