@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:belot_score/l10n/app_localizations.dart';
+import 'package:belot_score/l10n/generated/app_localizations.dart';
 import 'package:belot_score/Score.dart';
 import 'package:belot_score/inputpointsdialog.dart';
 import 'package:belot_score/gamesbloc.dart';

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:belot_score/l10n/app_localizations.dart';
+import 'package:belot_score/l10n/generated/app_localizations.dart';
 import 'package:belot_score/Score.dart';
 
 Future<void> _dialog(
