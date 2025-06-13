@@ -35,7 +35,7 @@ class _HomePageState extends State<HomePage>
     }, tmp!);
   }
 
-  _toggle() {
+  void _toggle() {
     if (_isExpanded) {
       _animationController.reverse();
     } else {

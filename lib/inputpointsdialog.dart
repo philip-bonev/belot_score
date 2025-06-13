@@ -64,7 +64,7 @@ Future<void> _dialog(
   );
 }
 
-createInputPointsDialog(
+Future<void> createInputPointsDialog(
     BuildContext context, Function(Score) func, Score initValue) async {
   await _dialog(context, func, initValue);
 }
