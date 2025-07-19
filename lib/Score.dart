@@ -7,12 +7,30 @@ class Score {
   Score({required this.left, required this.right});
 
   @HiveField(1)
-  int left;
+  final int left;
   @HiveField(2)
-  int right;
+  final int right;
+
+  ScorecopyWith({int? left, int? right}) {
+    return Score(
+      left: left ?? this.left,
+      right: right ?? this.right,
+    );
+  }
 
   @override
   String toString() {
     return "$left:$right";
   }
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is Score &&
+          runtimeType == other.runtimeType &&
+          left == other.left &&
+          right == other.right;
+
+  @override
+  int get hashCode => left.hashCode ^ right.hashCode;
 }

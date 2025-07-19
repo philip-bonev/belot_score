@@ -1,3 +1,4 @@
+import 'package:belot_score/error_app.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:belot_score/l10n/app_localizations.dart';
@@ -31,15 +32,13 @@ class _HomePageState extends State<HomePage>
 
   Future<void> _showUpdateDialog(BuildContext context,
       {int? entryIndex}) async {
-    final gameBloc =
-        context.read<GamesBloc>(); // Use read for one-off calls in callbacks
+    final gameBloc = context.read<GamesBloc>();
     final bool isUpdating = entryIndex != null &&
         entryIndex >= 0 &&
         entryIndex < gameBloc.scoreHistoryBox.length;
 
     final initialScore = isUpdating
-        ? gameBloc.scoreHistoryBox.getAt(
-            entryIndex!)! // Assuming getAt won't be null if index is valid
+        ? gameBloc.scoreHistoryBox.getAt(entryIndex!)!
         : Score(left: 0, right: 0);
 
     final Score? result = await createInputPointsDialog(
@@ -48,7 +47,6 @@ class _HomePageState extends State<HomePage>
     );
 
     if (result != null) {
-      // User pressed OK and dialog returned a score
       _setLoading(true);
       try {
         if (isUpdating) {
@@ -57,7 +55,6 @@ class _HomePageState extends State<HomePage>
           await gameBloc.addScoreEntry(result);
         }
       } catch (e) {
-        // Handle error, e.g., show a SnackBar
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(content: Text('Error saving score: $e')),
@@ -70,7 +67,7 @@ class _HomePageState extends State<HomePage>
   }
 
   void _toggle() {
-    if (_isLoading) return; // Don't toggle if an operation is in progress
+    if (_isLoading) return;
 
     if (_isExpanded) {
       _animationController.reverse();
@@ -87,12 +84,8 @@ class _HomePageState extends State<HomePage>
   @override
   void initState() {
     super.initState();
-    // _game = context.read<GamesBloc>(); // Can get it here or directly in build/methods
-
     _animationController = AnimationController(
         vsync: this, duration: const Duration(milliseconds: 600));
-    // No need for ..addListener if using AnimatedBuilder for all relevant FAB parts
-
     _buttonAnimatedIcon =
         Tween<double>(begin: 0.0, end: 1.0).animate(_animationController);
     _translateButton = Tween<double>(
@@ -129,12 +122,10 @@ class _HomePageState extends State<HomePage>
         );
       },
       child: FloatingActionButton(
-        heroTag:
-            null, // Add unique heroTags if you have multiple FABs on screen not in a Column like this
+        heroTag: null,
         tooltip: tooltip,
-        onPressed: _isLoading ? null : onPressed, // Disable if loading
-        child: _isLoading &&
-                translationFactor == 4.0 // Show progress on primary action only
+        onPressed: _isLoading ? null : onPressed,
+        child: _isLoading && translationFactor == 4.0
             ? const SizedBox(
                 width: 24,
                 height: 24,
@@ -168,7 +159,6 @@ class _HomePageState extends State<HomePage>
         ),
         body: Container(
           padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
-          // scoreHistoryBox.values is a HiveLazyBoxIterable, fine for ListView.builder
           child: ListView.builder(
             itemCount: gameBloc.scoreHistoryBox.length,
             itemBuilder: (BuildContext context, int index) {

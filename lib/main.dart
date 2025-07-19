@@ -2,10 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:belot_score/l10n/app_localizations.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:hive_flutter/hive_flutter.dart';
-import 'package:provider/provider.dart'; // Import provider
+import 'package:provider/provider.dart';
 import 'package:belot_score/homepage.dart';
 import 'package:belot_score/Score.dart';
-import 'package:belot_score/gamesbloc.dart'; // Import GamesBloc
+import 'package:belot_score/gamesbloc.dart';
+import 'package:belot_score/error_app.dart';
 
 const String SCORE_BOX_NAME = 'scoreBox';
 
@@ -19,13 +20,19 @@ void main() async {
 
     runApp(
       ChangeNotifierProvider(
-        create: (context) => GamesBloc(), // Create GamesBloc instance
+        create: (context) => GamesBloc(),
         child: const MyApp(),
       ),
     );
   } catch (e, stackTrace) {
     print('Error during app initialization: $e');
     print(stackTrace);
+    runApp(
+      ErrorApp(
+        error: e,
+        stackTrace: stackTrace,
+      ),
+    );
   }
 }
 
