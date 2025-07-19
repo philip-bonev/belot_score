@@ -1,40 +1,41 @@
 import 'package:flutter/material.dart';
-import 'package:belot_score/l10n/app_localizations.dart';
 import 'package:belot_score/Score.dart';
 
-class RowScore extends StatelessWidget {
-  final Function(BuildContext, int) _edit;
-  final Function(BuildContext, int) _delete;
-  final int _key;
-  final Score _score;
+typedef ScoreEditCallback = Future<void> Function(
+    BuildContext context, int index);
+typedef ScoreDeleteCallback = Future<void> Function(
+    BuildContext context, int index);
 
-  const RowScore(this._key, this._score, this._edit, this._delete, {super.key});
+class RowScore extends StatelessWidget {
+  final int index; // This is the list index
+  final Score score;
+  final ScoreEditCallback onEdit;
+  final ScoreDeleteCallback onDelete;
+
+  const RowScore(this.index, this.score, this.onEdit, this.onDelete,
+      {super.key});
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-      children: [
-        IconButton(
-            icon: const Icon(Icons.edit),
-            tooltip: AppLocalizations.of(context)!.rowScoreEdit,
-            onPressed: _key > 0
-                ? () {
-                    _edit(context, _key);
-                  }
-                : null),
-        Text("${_score.left}".padLeft(3)),
-        const Text(" - "),
-        Text("${_score.right}".padLeft(3)),
-        IconButton(
-            icon: const Icon(Icons.delete),
-            tooltip: AppLocalizations.of(context)!.rowScoreDelete,
-            onPressed: _key > 0
-                ? () {
-                    _delete(context, _key);
-                  }
-                : null),
-      ],
+    return Card(
+      margin: const EdgeInsets.symmetric(vertical: 4, horizontal: 2),
+      child: ListTile(
+        title: Text('${score.left} - ${score.right}'),
+        // Example: Add trailing icons for edit/delete
+        trailing: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            IconButton(
+              icon: const Icon(Icons.edit, color: Colors.blue),
+              onPressed: () => onEdit(context, index),
+            ),
+            IconButton(
+              icon: const Icon(Icons.delete, color: Colors.red),
+              onPressed: () => onDelete(context, index),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

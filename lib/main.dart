@@ -2,14 +2,31 @@ import 'package:flutter/material.dart';
 import 'package:belot_score/l10n/app_localizations.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:hive_flutter/hive_flutter.dart';
+import 'package:provider/provider.dart'; // Import provider
 import 'package:belot_score/homepage.dart';
 import 'package:belot_score/Score.dart';
+import 'package:belot_score/gamesbloc.dart'; // Import GamesBloc
+
+const String SCORE_BOX_NAME = 'scoreBox';
 
 void main() async {
-  await Hive.initFlutter();
-  Hive.registerAdapter(ScoreAdapter());
-  await Hive.openBox<Score>('scoreBox');
-  runApp(const MyApp());
+  try {
+    WidgetsFlutterBinding.ensureInitialized();
+
+    await Hive.initFlutter();
+    Hive.registerAdapter(ScoreAdapter());
+    await Hive.openBox<Score>(SCORE_BOX_NAME);
+
+    runApp(
+      ChangeNotifierProvider(
+        create: (context) => GamesBloc(), // Create GamesBloc instance
+        child: const MyApp(),
+      ),
+    );
+  } catch (e, stackTrace) {
+    print('Error during app initialization: $e');
+    print(stackTrace);
+  }
 }
 
 class MyApp extends StatelessWidget {
@@ -33,6 +50,7 @@ class MyApp extends StatelessWidget {
       theme: darkTheme ? ThemeData.dark() : ThemeData.light(),
       onGenerateTitle: (context) => AppLocalizations.of(context)!.appTitle,
       home: const HomePage(),
+      debugShowCheckedModeBanner: false,
     );
   }
 }
