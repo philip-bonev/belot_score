@@ -1,4 +1,3 @@
-import 'package:belot_score/error_app.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:belot_score/l10n/app_localizations.dart';
@@ -38,7 +37,7 @@ class _HomePageState extends State<HomePage>
         entryIndex < gameBloc.scoreHistoryBox.length;
 
     final initialScore = isUpdating
-        ? gameBloc.scoreHistoryBox.getAt(entryIndex!)!
+        ? gameBloc.scoreHistoryBox.getAt(entryIndex)!
         : Score(left: 0, right: 0);
 
     final Score? result = await createInputPointsDialog(
@@ -50,7 +49,7 @@ class _HomePageState extends State<HomePage>
       _setLoading(true);
       try {
         if (isUpdating) {
-          await gameBloc.editScoreEntryAt(entryIndex!, result);
+          await gameBloc.editScoreEntryAt(entryIndex, result);
         } else {
           await gameBloc.addScoreEntry(result);
         }
