@@ -9,5 +9,7 @@
     "buttonOk": "ОК",
     "buttonCancel": "Отказ",
     "rowScoreEdit": "Редакция",
-    "rowScoreDelete": "Изтриване"
+    "rowScoreDelete": "Изтриване",
+    "errorDeletingScore": "Грешка при изтриване на резултат: ",
+    "errorSavingScore": "Грешка при запазване на резултат: "
 }

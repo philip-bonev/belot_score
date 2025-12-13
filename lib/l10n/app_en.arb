@@ -9,5 +9,7 @@
     "buttonOk": "OK",
     "buttonCancel": "Cancel",
     "rowScoreEdit": "Edit",
-    "rowScoreDelete": "Delete"
+    "rowScoreDelete": "Delete",
+    "errorDeletingScore": "Error deleting score: ",
+    "errorSavingScore": "Error saving score"
 }

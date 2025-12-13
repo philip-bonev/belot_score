@@ -32,6 +32,7 @@ class _HomePageState extends State<HomePage>
   Future<void> _showUpdateDialog(BuildContext context,
       {int? entryIndex}) async {
     final gameBloc = context.read<GamesBloc>();
+    final localizations = AppLocalizations.of(context)!;
     final bool isUpdating = entryIndex != null &&
         entryIndex >= 0 &&
         entryIndex < gameBloc.scoreHistoryBox.length;
@@ -53,10 +54,11 @@ class _HomePageState extends State<HomePage>
         } else {
           await gameBloc.addScoreEntry(result);
         }
-      } catch (e) {
+      } catch (err) {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('Error saving score: $e')),
+            SnackBar(
+                content: Text(localizations.errorSavingScore + err.toString())),
           );
         }
       } finally {
@@ -177,10 +179,12 @@ class _HomePageState extends State<HomePage>
                     _setLoading(true);
                     try {
                       await gameBloc.deleteScoreEntryAt(itemIndex);
-                    } catch (e) {
+                    } catch (err) {
                       if (mounted) {
                         ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(content: Text('Error deleting score: $e')),
+                          SnackBar(
+                              content: Text(localizations.errorDeletingScore +
+                                  err.toString())),
                         );
                       }
                     } finally {
