@@ -25,7 +25,9 @@ void main() async {
       ),
     );
   } catch (e, stackTrace) {
+    // ignore: avoid_print
     print('Error during app initialization: $e');
+    // ignore: avoid_print
     print(stackTrace);
     runApp(
       ErrorApp(

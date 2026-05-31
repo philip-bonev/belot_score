@@ -11,13 +11,6 @@ class Score {
   @HiveField(2)
   final int right;
 
-  Score ScoreCopyWith({int? left, int? right}) {
-    return Score(
-      left: left ?? this.left,
-      right: right ?? this.right,
-    );
-  }
-
   @override
   String toString() {
     return "$left:$right";

@@ -35,7 +35,7 @@ class _HomePageState extends State<HomePage>
     final localizations = AppLocalizations.of(context)!;
     final bool isUpdating = entryIndex != null &&
         entryIndex >= 0 &&
-        entryIndex < gameBloc.scoreHistoryBox.length;
+        entryIndex < gameBloc.allScores.length;
 
     final initialScore = isUpdating
         ? gameBloc.scoreHistoryBox.getAt(entryIndex)!
@@ -161,10 +161,9 @@ class _HomePageState extends State<HomePage>
         body: Container(
           padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
           child: ListView.builder(
-            itemCount: gameBloc.scoreHistoryBox.length,
+            itemCount: gameBloc.allScores.length,
             itemBuilder: (BuildContext context, int index) {
-              final scoreEntry = gameBloc.scoreHistoryBox.getAt(index);
-              if (scoreEntry == null) return const SizedBox.shrink();
+              final scoreEntry = gameBloc.allScores[index];
 
               return RowScore(
                 index,

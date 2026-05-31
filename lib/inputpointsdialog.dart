@@ -12,8 +12,9 @@ Future<Score?> createInputPointsDialog(
       int left = initValue.left;
       int right = initValue.right;
       final formKey = GlobalKey<FormState>();
+      final loc = AppLocalizations.of(context)!;
       return AlertDialog(
-        title: Text(AppLocalizations.of(context)!.scoreTitle),
+        title: Text(loc.scoreTitle),
         contentPadding: const EdgeInsets.all(1),
         content: Form(
           key: formKey,
@@ -22,21 +23,39 @@ Future<Score?> createInputPointsDialog(
             children: [
               TextFormField(
                 decoration: InputDecoration(
-                    labelText: AppLocalizations.of(context)!.scoreLeft),
+                    labelText: loc.scoreLeft),
                 autofocus: true,
                 keyboardType: TextInputType.number,
                 inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                 initialValue: left.toString(),
+                validator: (val) {
+                  if (val == null || val.isEmpty) {
+                    return 'Required';
+                  }
+                  if (int.tryParse(val) == null) {
+                    return 'Invalid number';
+                  }
+                  return null;
+                },
                 onChanged: (val) {
                   left = int.tryParse(val) ?? 0;
                 },
               ),
               TextFormField(
                 decoration: InputDecoration(
-                    labelText: AppLocalizations.of(context)!.scoreRight),
+                    labelText: loc.scoreRight),
                 keyboardType: TextInputType.number,
                 inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                 initialValue: right.toString(),
+                validator: (val) {
+                  if (val == null || val.isEmpty) {
+                    return 'Required';
+                  }
+                  if (int.tryParse(val) == null) {
+                    return 'Invalid number';
+                  }
+                  return null;
+                },
                 onChanged: (val) {
                   right = int.tryParse(val) ?? 0;
                 },
@@ -46,14 +65,16 @@ Future<Score?> createInputPointsDialog(
         ),
         actions: [
           TextButton(
-            child: Text(AppLocalizations.of(context)!.buttonOk),
+            child: Text(loc.buttonOk),
             onPressed: () {
-              final newScore = Score(left: left, right: right);
-              Navigator.pop(context, newScore);
+              if (formKey.currentState!.validate()) {
+                final newScore = Score(left: left, right: right);
+                Navigator.pop(context, newScore);
+              }
             },
           ),
           TextButton(
-            child: Text(AppLocalizations.of(context)!.buttonCancel),
+            child: Text(loc.buttonCancel),
             onPressed: () {
               Navigator.pop(context, null);
             },

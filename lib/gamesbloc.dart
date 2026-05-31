@@ -39,16 +39,13 @@ class GamesBloc with ChangeNotifier {
     final Score? existingEntry = _scoreHistoryBox.get(entryKey);
 
     if (existingEntry != null) {
+      await _scoreHistoryBox.put(entryKey, updatedEntry);
       int newOverallLeft =
           currentOverallScore.left - existingEntry.left + updatedEntry.left;
       int newOverallRight =
           currentOverallScore.right - existingEntry.right + updatedEntry.right;
       currentOverallScore = Score(left: newOverallLeft, right: newOverallRight);
-
-      await _scoreHistoryBox.put(entryKey, updatedEntry);
       notifyListeners();
-    } else {
-      print("Error: Tried to edit non-existent entry with key $entryKey");
     }
   }
 
@@ -57,6 +54,7 @@ class GamesBloc with ChangeNotifier {
       final Score? existingEntry = _scoreHistoryBox.getAt(indexInList);
 
       if (existingEntry != null) {
+        await _scoreHistoryBox.putAt(indexInList, updatedEntry);
         int newOverallLeft =
             currentOverallScore.left - existingEntry.left + updatedEntry.left;
         int newOverallRight = currentOverallScore.right -
@@ -64,12 +62,8 @@ class GamesBloc with ChangeNotifier {
             updatedEntry.right;
         currentOverallScore =
             Score(left: newOverallLeft, right: newOverallRight);
-
-        await _scoreHistoryBox.putAt(indexInList, updatedEntry);
         notifyListeners();
       }
-    } else {
-      print("Error: Tried to edit entry at invalid index $indexInList");
     }
   }
 
@@ -87,15 +81,12 @@ class GamesBloc with ChangeNotifier {
     final Score? entryToDelete = _scoreHistoryBox.get(entryKey);
 
     if (entryToDelete != null) {
+      await _scoreHistoryBox.delete(entryKey);
       currentOverallScore = Score(
         left: currentOverallScore.left - entryToDelete.left,
         right: currentOverallScore.right - entryToDelete.right,
       );
-
-      await _scoreHistoryBox.delete(entryKey);
       notifyListeners();
-    } else {
-      print("Error: Tried to delete non-existent entry with key $entryKey");
     }
   }
 
@@ -104,16 +95,13 @@ class GamesBloc with ChangeNotifier {
       final Score? entryToDelete = _scoreHistoryBox.getAt(indexInList);
 
       if (entryToDelete != null) {
+        await _scoreHistoryBox.deleteAt(indexInList);
         currentOverallScore = Score(
           left: currentOverallScore.left - entryToDelete.left,
           right: currentOverallScore.right - entryToDelete.right,
         );
-
-        await _scoreHistoryBox.deleteAt(indexInList);
         notifyListeners();
       }
-    } else {
-      print("Error: Tried to delete entry at invalid index $indexInList");
     }
   }
 

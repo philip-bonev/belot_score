@@ -14,18 +14,16 @@ class ErrorApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    String errorMessage =
-        "An unexpected error occurred during application startup.";
-    if (error is String) {
-      errorMessage = error as String;
-    } else if (error is Exception) {
-      errorMessage = "Error: ${(error as Exception).toString()}";
-    }
+    String errorMessage = "An unexpected error occurred during application startup.\n\n${error.toString()}";
+    // ignore: avoid_print
     print("====== CRITICAL INITIALIZATION ERROR ======");
+    // ignore: avoid_print
     print("Error: $error");
     if (stackTrace != null) {
+      // ignore: avoid_print
       print("StackTrace: \n$stackTrace");
     }
+    // ignore: avoid_print
     print("==========================================");
 
     return MaterialApp(
