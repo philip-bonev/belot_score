@@ -11,5 +11,5 @@
     "rowScoreEdit": "Edit",
     "rowScoreDelete": "Delete",
     "errorDeletingScore": "Error deleting score: ",
-    "errorSavingScore": "Error saving score"
+    "errorSavingScore": "Error saving score: "
 }
