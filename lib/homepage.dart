@@ -151,9 +151,9 @@ class _HomePageState extends State<HomePage>
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
               children: [
-                Text("${gameBloc.currentOverallScore.left}"),
-                const Text(" - "),
-                Text("${gameBloc.currentOverallScore.right}"),
+                Text('${gameBloc.currentOverallScore.left}'),
+                const Text(' - '),
+                Text('${gameBloc.currentOverallScore.right}'),
               ],
             ),
           ),
@@ -231,7 +231,7 @@ class _HomePageState extends State<HomePage>
             ),
             // This is the primary FAB
             FloatingActionButton(
-              heroTag: "primary_fab",
+              heroTag: 'primary_fab',
               onPressed: _toggle,
               child: _isLoading && !_isExpanded
                   ? const SizedBox(

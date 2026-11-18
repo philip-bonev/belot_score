@@ -13,7 +13,7 @@ class Score {
 
   @override
   String toString() {
-    return "$left:$right";
+    return '$left:$right';
   }
 
   @override
