@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:belot_score/Score.dart';
+import 'package:belot_score/l10n/app_localizations.dart';
+import 'package:belot_score/score.dart';
 
 typedef ScoreEditCallback = Future<void> Function(
     BuildContext context, int index);
@@ -21,16 +22,19 @@ class RowScore extends StatelessWidget {
       margin: const EdgeInsets.symmetric(vertical: 4, horizontal: 2),
       child: ListTile(
         title: Text('${score.left} - ${score.right}'),
-        // Example: Add trailing icons for edit/delete
         trailing: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             IconButton(
-              icon: const Icon(Icons.edit, color: Colors.blue),
+              icon: const Icon(Icons.edit),
+              color: Theme.of(context).colorScheme.primary,
+              tooltip: AppLocalizations.of(context)!.rowScoreEdit,
               onPressed: () => onEdit(context, index),
             ),
             IconButton(
-              icon: const Icon(Icons.delete, color: Colors.red),
+              icon: const Icon(Icons.delete),
+              color: Theme.of(context).colorScheme.error,
+              tooltip: AppLocalizations.of(context)!.rowScoreDelete,
               onPressed: () => onDelete(context, index),
             ),
           ],

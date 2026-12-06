@@ -1,0 +1,37 @@
+import 'package:flutter/material.dart';
+import 'package:belot_score/l10n/app_localizations.dart';
+
+/// Shows a yes/no confirmation dialog.
+/// Returns true if the user confirmed the action, false otherwise.
+Future<bool> createConfirmDialog(
+  BuildContext context, {
+  required String title,
+  required String message,
+}) async {
+  final loc = AppLocalizations.of(context)!;
+  final bool? result = await showDialog<bool>(
+    useSafeArea: true,
+    context: context,
+    builder: (context) {
+      return AlertDialog(
+        title: Text(title),
+        content: Text(message),
+        actions: [
+          TextButton(
+            child: Text(loc.buttonOk),
+            onPressed: () {
+              Navigator.pop(context, true);
+            },
+          ),
+          TextButton(
+            child: Text(loc.buttonCancel),
+            onPressed: () {
+              Navigator.pop(context, false);
+            },
+          ),
+        ],
+      );
+    },
+  );
+  return result ?? false;
+}

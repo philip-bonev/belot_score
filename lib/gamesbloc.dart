@@ -1,17 +1,20 @@
 import 'package:flutter/foundation.dart';
 import 'package:hive_flutter/hive_flutter.dart';
-import 'package:belot_score/Score.dart';
+import 'package:belot_score/score.dart';
 
-const String SCORE_BOX_NAME = 'scoreBox';
+const String scoreBoxName = 'scoreBox';
 
 class GamesBloc with ChangeNotifier {
-  Score currentOverallScore = Score(left: 0, right: 0);
-  late Box<Score> _scoreHistoryBox;
-
-  GamesBloc() {
-    _scoreHistoryBox = Hive.box<Score>(SCORE_BOX_NAME);
+  GamesBloc({Box<Score>? scoreBox}) {
+    _scoreHistoryBox = scoreBox ?? Hive.box<Score>(scoreBoxName);
     _recalculateOverallScore();
   }
+
+  late Box<Score> _scoreHistoryBox;
+  Score _currentOverallScore = Score(left: 0, right: 0);
+
+  Score get currentOverallScore => _currentOverallScore;
+  List<Score> get allScores => List.unmodifiable(_scoreHistoryBox.values);
 
   void _recalculateOverallScore() {
     int totalLeft = 0;
@@ -20,89 +23,38 @@ class GamesBloc with ChangeNotifier {
       totalLeft += scoreEntry.left;
       totalRight += scoreEntry.right;
     }
-    currentOverallScore = Score(left: totalLeft, right: totalRight);
+    _currentOverallScore = Score(left: totalLeft, right: totalRight);
   }
-
-  Box<Score> get scoreHistoryBox => _scoreHistoryBox;
-  List<Score> get allScores => List.unmodifiable(_scoreHistoryBox.values);
 
   Future<void> addScoreEntry(Score newEntry) async {
     await _scoreHistoryBox.add(newEntry);
-    currentOverallScore = Score(
-      left: currentOverallScore.left + newEntry.left,
-      right: currentOverallScore.right + newEntry.right,
-    );
+    _recalculateOverallScore();
     notifyListeners();
-  }
-
-  Future<void> editScoreEntry(int entryKey, Score updatedEntry) async {
-    final Score? existingEntry = _scoreHistoryBox.get(entryKey);
-
-    if (existingEntry != null) {
-      await _scoreHistoryBox.put(entryKey, updatedEntry);
-      int newOverallLeft =
-          currentOverallScore.left - existingEntry.left + updatedEntry.left;
-      int newOverallRight =
-          currentOverallScore.right - existingEntry.right + updatedEntry.right;
-      currentOverallScore = Score(left: newOverallLeft, right: newOverallRight);
-      notifyListeners();
-    }
   }
 
   Future<void> editScoreEntryAt(int indexInList, Score updatedEntry) async {
     if (indexInList >= 0 && indexInList < _scoreHistoryBox.length) {
-      final Score? existingEntry = _scoreHistoryBox.getAt(indexInList);
-
-      if (existingEntry != null) {
-        await _scoreHistoryBox.putAt(indexInList, updatedEntry);
-        int newOverallLeft =
-            currentOverallScore.left - existingEntry.left + updatedEntry.left;
-        int newOverallRight = currentOverallScore.right -
-            existingEntry.right +
-            updatedEntry.right;
-        currentOverallScore =
-            Score(left: newOverallLeft, right: newOverallRight);
-        notifyListeners();
-      }
-    }
-  }
-
-  Future<void> resetGame() async {
-    currentOverallScore = Score(left: 0, right: 0);
-    await _scoreHistoryBox.clear();
-    notifyListeners();
-  }
-
-  Future<void> finishGame() async {
-    await resetGame();
-  }
-
-  Future<void> deleteScoreEntry(int entryKey) async {
-    final Score? entryToDelete = _scoreHistoryBox.get(entryKey);
-
-    if (entryToDelete != null) {
-      await _scoreHistoryBox.delete(entryKey);
-      currentOverallScore = Score(
-        left: currentOverallScore.left - entryToDelete.left,
-        right: currentOverallScore.right - entryToDelete.right,
-      );
+      await _scoreHistoryBox.putAt(indexInList, updatedEntry);
+      _recalculateOverallScore();
       notifyListeners();
     }
   }
 
   Future<void> deleteScoreEntryAt(int indexInList) async {
     if (indexInList >= 0 && indexInList < _scoreHistoryBox.length) {
-      final Score? entryToDelete = _scoreHistoryBox.getAt(indexInList);
-
-      if (entryToDelete != null) {
-        await _scoreHistoryBox.deleteAt(indexInList);
-        currentOverallScore = Score(
-          left: currentOverallScore.left - entryToDelete.left,
-          right: currentOverallScore.right - entryToDelete.right,
-        );
-        notifyListeners();
-      }
+      await _scoreHistoryBox.deleteAt(indexInList);
+      _recalculateOverallScore();
+      notifyListeners();
     }
   }
 
+  Future<void> resetGame() async {
+    await _scoreHistoryBox.clear();
+    _recalculateOverallScore();
+    notifyListeners();
+  }
+
+  Future<void> finishGame() async {
+    await resetGame();
+  }
 }

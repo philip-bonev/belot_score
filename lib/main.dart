@@ -4,11 +4,9 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:provider/provider.dart';
 import 'package:belot_score/homepage.dart';
-import 'package:belot_score/Score.dart';
+import 'package:belot_score/score.dart';
 import 'package:belot_score/gamesbloc.dart';
 import 'package:belot_score/error_app.dart';
-
-const String SCORE_BOX_NAME = 'scoreBox';
 
 void main() async {
   try {
@@ -16,7 +14,7 @@ void main() async {
 
     await Hive.initFlutter();
     Hive.registerAdapter(ScoreAdapter());
-    await Hive.openBox<Score>(SCORE_BOX_NAME);
+    await Hive.openBox<Score>(scoreBoxName);
 
     runApp(
       ChangeNotifierProvider(

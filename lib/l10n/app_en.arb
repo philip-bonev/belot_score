@@ -11,5 +11,13 @@
     "rowScoreEdit": "Edit",
     "rowScoreDelete": "Delete",
     "errorDeletingScore": "Error deleting score: ",
-    "errorSavingScore": "Error saving score: "
+    "errorSavingScore": "Error saving score: ",
+    "validationRequired": "Required",
+    "validationInvalidNumber": "Invalid number",
+    "confirmDeleteTitle": "Delete score?",
+    "confirmDeleteMessage": "This score entry will be permanently deleted.",
+    "confirmResetTitle": "Reset game?",
+    "confirmResetMessage": "All scores in the current game will be deleted.",
+    "confirmFinishTitle": "Finish game?",
+    "confirmFinishMessage": "The current game will be cleared and its scores deleted."
 }

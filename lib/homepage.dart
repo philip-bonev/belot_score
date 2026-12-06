@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:belot_score/l10n/app_localizations.dart';
-import 'package:belot_score/Score.dart';
+import 'package:belot_score/score.dart';
 import 'package:belot_score/inputpointsdialog.dart';
 import 'package:belot_score/gamesbloc.dart';
+import 'package:belot_score/confirmdialog.dart';
 import 'package:belot_score/rowscore.dart';
 
 class HomePage extends StatefulWidget {
@@ -33,13 +34,16 @@ class _HomePageState extends State<HomePage>
       {int? entryIndex}) async {
     final gameBloc = context.read<GamesBloc>();
     final localizations = AppLocalizations.of(context)!;
-    final bool isUpdating = entryIndex != null &&
-        entryIndex >= 0 &&
-        entryIndex < gameBloc.allScores.length;
+    // Capture the messenger before any await so it stays valid below.
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    final index = entryIndex ?? -1;
+    final existingEntry =
+        (index >= 0 && index < gameBloc.allScores.length)
+            ? gameBloc.allScores[index]
+            : null;
+    final bool isUpdating = existingEntry != null;
 
-    final initialScore = isUpdating
-        ? gameBloc.scoreHistoryBox.getAt(entryIndex)!
-        : Score(left: 0, right: 0);
+    final initialScore = existingEntry ?? Score(left: 0, right: 0);
 
     final Score? result = await createInputPointsDialog(
       context,
@@ -50,17 +54,15 @@ class _HomePageState extends State<HomePage>
       _setLoading(true);
       try {
         if (isUpdating) {
-          await gameBloc.editScoreEntryAt(entryIndex, result);
+          await gameBloc.editScoreEntryAt(index, result);
         } else {
           await gameBloc.addScoreEntry(result);
         }
       } catch (err) {
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-                content: Text(localizations.errorSavingScore + err.toString())),
-          );
-        }
+        messenger?.showSnackBar(
+          SnackBar(
+              content: Text(localizations.errorSavingScore + err.toString())),
+        );
       } finally {
         _setLoading(false);
       }
@@ -175,17 +177,24 @@ class _HomePageState extends State<HomePage>
                 },
                 (ctx, itemIndex) async {
                   if (!_isLoading) {
+                    final messenger = ScaffoldMessenger.maybeOf(ctx);
+                    final confirmed = await createConfirmDialog(
+                      ctx,
+                      title: localizations.confirmDeleteTitle,
+                      message: localizations.confirmDeleteMessage,
+                    );
+                    if (!confirmed) {
+                      return;
+                    }
                     _setLoading(true);
                     try {
                       await gameBloc.deleteScoreEntryAt(itemIndex);
                     } catch (err) {
-                      if (mounted) {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                              content: Text(localizations.errorDeletingScore +
-                                  err.toString())),
-                        );
-                      }
+                      messenger?.showSnackBar(
+                        SnackBar(
+                            content: Text(localizations.errorDeletingScore +
+                                err.toString())),
+                      );
                     } finally {
                       _setLoading(false);
                     }
@@ -212,6 +221,14 @@ class _HomePageState extends State<HomePage>
               tooltip: localizations.fabReset,
               icon: Icons.replay,
               onPressed: () async {
+                final confirmed = await createConfirmDialog(
+                  context,
+                  title: localizations.confirmResetTitle,
+                  message: localizations.confirmResetMessage,
+                );
+                if (!confirmed) {
+                  return;
+                }
                 _setLoading(true);
                 await gameBloc.resetGame();
                 _setLoading(false);
@@ -223,6 +240,14 @@ class _HomePageState extends State<HomePage>
               tooltip: localizations.fabFinishGame,
               icon: Icons.done,
               onPressed: () async {
+                final confirmed = await createConfirmDialog(
+                  context,
+                  title: localizations.confirmFinishTitle,
+                  message: localizations.confirmFinishMessage,
+                );
+                if (!confirmed) {
+                  return;
+                }
                 _setLoading(true);
                 await gameBloc.finishGame();
                 _setLoading(false);

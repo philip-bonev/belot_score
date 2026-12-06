@@ -11,5 +11,13 @@
     "rowScoreEdit": "Редакция",
     "rowScoreDelete": "Изтриване",
     "errorDeletingScore": "Грешка при изтриване на резултат: ",
-    "errorSavingScore": "Грешка при запазване на резултат: "
+    "errorSavingScore": "Грешка при запазване на резултат: ",
+    "validationRequired": "Задължително",
+    "validationInvalidNumber": "Невалидно число",
+    "confirmDeleteTitle": "Изтриване на резултат?",
+    "confirmDeleteMessage": "Този запис ще бъде изтрит завинаги.",
+    "confirmResetTitle": "Изчистване на играта?",
+    "confirmResetMessage": "Всички резултати в текущата игра ще бъдат изтрити.",
+    "confirmFinishTitle": "Приключване на игра?",
+    "confirmFinishMessage": "Текущата игра ще бъде изчистена и резултатите изтрити."
 }

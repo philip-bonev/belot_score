@@ -1,10 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
-import 'package:flutter/material.dart';
-import 'package:belot_score/l10n/app_localizations.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
 
-
-part of 'Score.dart';
+part of 'score.dart';
 
 // **************************************************************************
 // TypeAdapterGenerator

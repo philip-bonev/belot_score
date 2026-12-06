@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:belot_score/l10n/app_localizations.dart';
-import 'package:belot_score/Score.dart';
+import 'package:belot_score/score.dart';
 
 Future<Score?> createInputPointsDialog(
     BuildContext context, Score initValue) async {
@@ -30,10 +30,10 @@ Future<Score?> createInputPointsDialog(
                 initialValue: left.toString(),
                 validator: (val) {
                   if (val == null || val.isEmpty) {
-                    return 'Required';
+                    return loc.validationRequired;
                   }
                   if (int.tryParse(val) == null) {
-                    return 'Invalid number';
+                    return loc.validationInvalidNumber;
                   }
                   return null;
                 },
@@ -49,10 +49,10 @@ Future<Score?> createInputPointsDialog(
                 initialValue: right.toString(),
                 validator: (val) {
                   if (val == null || val.isEmpty) {
-                    return 'Required';
+                    return loc.validationRequired;
                   }
                   if (int.tryParse(val) == null) {
-                    return 'Invalid number';
+                    return loc.validationInvalidNumber;
                   }
                   return null;
                 },

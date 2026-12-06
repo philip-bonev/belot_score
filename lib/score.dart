@@ -1,6 +1,6 @@
 import 'package:hive/hive.dart';
 
-part 'Score.g.dart';
+part 'score.g.dart';
 
 @HiveType(typeId: 1)
 class Score {
