@@ -11,6 +11,7 @@ import 'package:belot_score/game.dart';
 import 'package:belot_score/game_session.dart';
 import 'package:belot_score/score.dart';
 import 'package:belot_score/gamesbloc.dart';
+import 'package:belot_score/settings_bloc.dart';
 import 'package:belot_score/error_app.dart';
 
 void main() async {
@@ -23,11 +24,17 @@ void main() async {
     Hive.registerAdapter(GameSessionAdapter());
     final legacyScoreBox = await Hive.openBox<Score>(scoreBoxName);
     final sessionBox = await Hive.openBox<GameSession>(sessionBoxName);
+    final settingsBox = await Hive.openBox(settingsBoxName);
     await migrateLegacyScores(legacyScoreBox, sessionBox);
 
     runApp(
-      ChangeNotifierProvider(
-        create: (context) => GamesBloc(sessionBox: sessionBox),
+      MultiProvider(
+        providers: [
+          ChangeNotifierProvider(
+              create: (context) => GamesBloc(sessionBox: sessionBox)),
+          ChangeNotifierProvider(
+              create: (context) => SettingsBloc(settingsBox: settingsBox)),
+        ],
         child: const MyApp(),
       ),
     );
@@ -50,8 +57,7 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bool darkTheme =
-        MediaQuery.of(context).platformBrightness == Brightness.dark;
+    final settings = context.watch<SettingsBloc>();
     return MaterialApp(
       localizationsDelegates: const [
         AppLocalizations.delegate,
@@ -63,7 +69,10 @@ class MyApp extends StatelessWidget {
         Locale('en'),
         Locale('bg'),
       ],
-      theme: darkTheme ? ThemeData.dark() : ThemeData.light(),
+      theme: ThemeData.light(),
+      darkTheme: ThemeData.dark(),
+      themeMode: settings.themeMode,
+      locale: settings.locale,
       onGenerateTitle: (context) => AppLocalizations.of(context)!.appTitle,
       home: const HomePage(),
       debugShowCheckedModeBanner: false,

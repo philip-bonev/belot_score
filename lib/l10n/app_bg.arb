@@ -101,5 +101,14 @@
     "confirmDeleteSessionTitle": "Изтриване на сесия?",
     "confirmDeleteSessionMessage": "Сесията и всички нейни игри ще бъдат изтрити завинаги.",
     "confirmResetAllTitle": "Изтриване на всички данни?",
-    "confirmResetAllMessage": "Всички сесии и резултати ще бъдат изтрити завинаги."
+    "confirmResetAllMessage": "Всички сесии и резултати ще бъдат изтрити завинаги.",
+    "settingsTitle": "Настройки",
+    "settingsTheme": "Тема",
+    "settingsThemeAuto": "Автоматично",
+    "settingsThemeDark": "Тъмна",
+    "settingsThemeLight": "Светла",
+    "settingsLanguage": "Език",
+    "settingsLanguageAuto": "Автоматично",
+    "settingsLanguageEnglish": "English",
+    "settingsLanguageBulgarian": "Български"
 }

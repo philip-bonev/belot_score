@@ -13,6 +13,7 @@ import 'package:belot_score/game.dart';
 import 'package:belot_score/game_session.dart';
 import 'package:belot_score/gamesbloc.dart';
 import 'package:belot_score/score.dart';
+import 'package:belot_score/settings_bloc.dart';
 import 'package:belot_score/main.dart' show MyApp;
 
 void main() {
@@ -20,6 +21,7 @@ void main() {
 
   late Directory tempDir;
   late Box<GameSession> box;
+  late Box settingsBox;
   var boxCounter = 0;
 
   setUpAll(() async {
@@ -36,6 +38,7 @@ void main() {
     // fake-async zone stall once that test ends, so tests must never share a
     // box (or chain Hive operations across tests).
     box = await Hive.openBox<GameSession>('sessions_${boxCounter++}');
+    settingsBox = await Hive.openBox('settings_${boxCounter++}');
   });
 
   tearDownAll(() async {
@@ -57,8 +60,13 @@ void main() {
 
   Future<void> pumpApp(WidgetTester tester) async {
     await tester.pumpWidget(
-      ChangeNotifierProvider(
-        create: (context) => GamesBloc(sessionBox: box),
+      MultiProvider(
+        providers: [
+          ChangeNotifierProvider(
+              create: (context) => GamesBloc(sessionBox: box)),
+          ChangeNotifierProvider(
+              create: (context) => SettingsBloc(settingsBox: settingsBox)),
+        ],
         child: const MyApp(),
       ),
     );
@@ -106,9 +114,11 @@ void main() {
 
     expect(find.text('No sessions yet'), findsOneWidget);
     expect(find.text('Start a session'), findsOneWidget);
-    // No score rows and no FAB menu without a game in progress.
+    // No score rows and no game actions without a game in progress; the FAB
+    // menu still offers the settings.
     expect(find.byType(ListTile), findsNothing);
-    expect(find.byType(AnimatedIcon), findsNothing);
+    expect(find.byTooltip('Add'), findsNothing);
+    expect(find.byTooltip('Settings'), findsOneWidget);
   });
 
   testWidgets('starts a session and adds a score entry',
@@ -248,5 +258,48 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Session 1'), findsOneWidget);
     expect(find.text('Session 2'), findsOneWidget);
+  });
+
+  testWidgets('settings screen offers theme and language choices',
+      (WidgetTester tester) async {
+    await pumpApp(tester);
+
+    // The settings button lives in the FAB menu, also before a session exists.
+    await tester.tap(find.byType(AnimatedIcon));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Settings'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Theme'), findsOneWidget);
+    expect(find.text('Language'), findsOneWidget);
+    expect(find.text('Auto'), findsNWidgets(2));
+    expect(find.text('Dark'), findsOneWidget);
+    expect(find.text('Light'), findsOneWidget);
+    expect(find.text('English'), findsOneWidget);
+    expect(find.text('Български'), findsOneWidget);
+  });
+
+  testWidgets('theme and language choices are applied',
+      (WidgetTester tester) async {
+    await pumpApp(tester);
+    await tester.tap(find.byType(AnimatedIcon));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Settings'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Dark'));
+    await flushHiveIo(tester);
+    expect(tester.widget<MaterialApp>(find.byType(MaterialApp)).themeMode,
+        ThemeMode.dark);
+
+    await tester.tap(find.text('Български'));
+    await flushHiveIo(tester);
+
+    final materialApp = tester.widget<MaterialApp>(find.byType(MaterialApp));
+    expect(materialApp.locale, const Locale('bg'));
+    // The new language is visible right away.
+    expect(find.text('Настройки'), findsOneWidget);
+    expect(find.text('Тема'), findsOneWidget);
+    expect(find.text('Тъмна'), findsOneWidget);
   });
 }

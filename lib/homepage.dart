@@ -14,6 +14,7 @@ import 'package:belot_score/rowscore.dart';
 import 'package:belot_score/session_detail_screen.dart';
 import 'package:belot_score/session_formatting.dart';
 import 'package:belot_score/sessions_screen.dart';
+import 'package:belot_score/settings_screen.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -169,6 +170,13 @@ class _HomePageState extends State<HomePage>
     Navigator.push(
       context,
       MaterialPageRoute<void>(builder: (context) => const SessionsScreen()),
+    );
+  }
+
+  void _openSettings() {
+    Navigator.push(
+      context,
+      MaterialPageRoute<void>(builder: (context) => const SettingsScreen()),
     );
   }
 
@@ -389,37 +397,50 @@ class _HomePageState extends State<HomePage>
     );
   }
 
-  Widget _buildFabMenu(AppLocalizations localizations) {
+  Widget _buildFabMenu(AppLocalizations localizations, bool isPlaying) {
     return Column(
       mainAxisAlignment: MainAxisAlignment.end,
       children: [
-        _buildAnimatedFab(
-          translationFactor: 5.0,
-          tooltip: localizations.fabAdd,
-          icon: Icons.playlist_add,
-          showLoadingSpinner: true,
-          onPressed: () async {
-            await _showUpdateDialog(context);
-            _toggle();
-          },
-        ),
-        _buildAnimatedFab(
-          translationFactor: 4.0,
-          tooltip: localizations.fabReset,
-          icon: Icons.replay,
-          onPressed: _confirmAndResetGame,
-        ),
-        _buildAnimatedFab(
-          translationFactor: 3.0,
-          tooltip: localizations.fabFinishGame,
-          icon: Icons.done,
-          onPressed: _confirmAndFinishGame,
-        ),
+        if (isPlaying)
+          _buildAnimatedFab(
+            translationFactor: 6.0,
+            tooltip: localizations.fabAdd,
+            icon: Icons.playlist_add,
+            showLoadingSpinner: true,
+            onPressed: () async {
+              await _showUpdateDialog(context);
+              _toggle();
+            },
+          ),
+        if (isPlaying)
+          _buildAnimatedFab(
+            translationFactor: 5.0,
+            tooltip: localizations.fabReset,
+            icon: Icons.replay,
+            onPressed: _confirmAndResetGame,
+          ),
+        if (isPlaying)
+          _buildAnimatedFab(
+            translationFactor: 4.0,
+            tooltip: localizations.fabFinishGame,
+            icon: Icons.done,
+            onPressed: _confirmAndFinishGame,
+          ),
+        if (isPlaying)
+          _buildAnimatedFab(
+            translationFactor: 3.0,
+            tooltip: localizations.fabNewSession,
+            icon: Icons.fiber_new,
+            onPressed: _confirmAndStartNewSession,
+          ),
         _buildAnimatedFab(
           translationFactor: 2.0,
-          tooltip: localizations.fabNewSession,
-          icon: Icons.fiber_new,
-          onPressed: _confirmAndStartNewSession,
+          tooltip: localizations.settingsTitle,
+          icon: Icons.settings,
+          onPressed: () {
+            _toggle();
+            _openSettings();
+          },
         ),
         // This is the primary FAB
         FloatingActionButton(
@@ -471,8 +492,7 @@ class _HomePageState extends State<HomePage>
                   ? _buildSessionSummary(session)
                   : _buildWelcome(),
         ),
-        floatingActionButton:
-            game != null ? _buildFabMenu(localizations) : null,
+        floatingActionButton: _buildFabMenu(localizations, game != null),
       ),
     );
   }

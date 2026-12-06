@@ -24,9 +24,9 @@ English (`en`) and Bulgarian (`bg`), and follows the system light/dark theme.
 ## Architecture
 
 - `lib/main.dart` — bootstrap: initializes Hive, registers the adapters, opens
-  the legacy score box and the session box, migrates old scores, wraps the app
-  in `ChangeNotifierProvider<GamesBloc>`, picks light/dark theme. Startup
-  failures render `ErrorApp`.
+  the legacy score box, the session box and the settings box, migrates old
+  scores, wraps the app in `MultiProvider` (`GamesBloc`, `SettingsBloc`), picks
+  light/dark theme. Startup failures render `ErrorApp`.
 - `lib/gamesbloc.dart` — `GamesBloc` (`ChangeNotifier`): sessions, games and
   score entries over a Hive box. Owns the `scoreBoxName`/`sessionBoxName`
   constants, `gameTargetScore` (151) and `migrateLegacyScores`. Accepts an
@@ -41,13 +41,19 @@ English (`en`) and Bulgarian (`bg`), and follows the system light/dark theme.
   `lib/game_session.g.dart`).
 - `lib/homepage.dart` — main screen: current game total in the AppBar with the
   session label/tally underneath, list of entries, animated FAB menu (add /
-  reset / finish game / new session). Shows the session summary once the game
-  is finished and a welcome screen when no session exists.
+  reset / finish game / new session / settings — only the settings item when
+  no game is in progress). Shows the session summary once the game is finished
+  and a welcome screen when no session exists.
 - `lib/sessions_screen.dart` — session history: list (newest first), start a
   new session, delete a session, reset all data.
 - `lib/session_detail_screen.dart` — one session: totals, every game with its
   scores, rename/delete the session, start the next game.
 - `lib/session_formatting.dart` — shared session label and date/time helpers.
+- `lib/settings_bloc.dart` — `SettingsBloc` (`ChangeNotifier`): theme and
+  language choice, persisted as plain strings in `settingsBoxName`. Accepts an
+  injected `Box` (`SettingsBloc(settingsBox: ...)`) so tests can isolate state.
+- `lib/settings_screen.dart` — theme (auto/dark/light) and language
+  (auto/English/Bulgarian) choices; "auto" follows the device settings.
 - `lib/rowscore.dart` — one score row with edit/delete actions.
 - `lib/inputpointsdialog.dart` — dialog for entering a score pair (validated).
 - `lib/confirmdialog.dart` — generic yes/no confirmation (custom button labels
@@ -57,9 +63,9 @@ English (`en`) and Bulgarian (`bg`), and follows the system light/dark theme.
   localization code.
 
 State management is plain `provider` + `ChangeNotifier`. Persistence is Hive: a
-single `sessionBox` of `GameSession`, each holding its `Game`s and their
-`Score` entries. Do not introduce additional state or storage libraries without
-a strong reason.
+`sessionBox` of `GameSession`, each holding its `Game`s and their `Score`
+entries, plus a `settingsBox` with the user's theme/language preferences. Do
+not introduce additional state or storage libraries without a strong reason.
 
 The app is played in sessions: a session holds one or more games, a game holds
 score entries. When a side reaches `gameTargetScore` (151) the user is asked

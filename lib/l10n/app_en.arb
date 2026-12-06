@@ -101,5 +101,14 @@
     "confirmDeleteSessionTitle": "Delete session?",
     "confirmDeleteSessionMessage": "The session and all of its games will be permanently deleted.",
     "confirmResetAllTitle": "Reset all data?",
-    "confirmResetAllMessage": "All sessions and scores will be permanently deleted."
+    "confirmResetAllMessage": "All sessions and scores will be permanently deleted.",
+    "settingsTitle": "Settings",
+    "settingsTheme": "Theme",
+    "settingsThemeAuto": "Auto",
+    "settingsThemeDark": "Dark",
+    "settingsThemeLight": "Light",
+    "settingsLanguage": "Language",
+    "settingsLanguageAuto": "Auto",
+    "settingsLanguageEnglish": "English",
+    "settingsLanguageBulgarian": "Български"
 }
