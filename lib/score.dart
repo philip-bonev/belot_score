@@ -1,3 +1,6 @@
+// Copyright 2026 Philip Bonev
+// SPDX-License-Identifier: Apache-2.0
+
 import 'package:hive/hive.dart';
 
 part 'score.g.dart';

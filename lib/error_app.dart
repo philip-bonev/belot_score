@@ -1,3 +1,6 @@
+// Copyright 2026 Philip Bonev
+// SPDX-License-Identifier: Apache-2.0
+
 // error_app.dart
 import 'package:flutter/material.dart';
 

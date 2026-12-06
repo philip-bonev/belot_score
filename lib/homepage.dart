@@ -1,3 +1,6 @@
+// Copyright 2026 Philip Bonev
+// SPDX-License-Identifier: Apache-2.0
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:belot_score/l10n/app_localizations.dart';

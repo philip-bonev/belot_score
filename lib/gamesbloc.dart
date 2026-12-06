@@ -1,3 +1,6 @@
+// Copyright 2026 Philip Bonev
+// SPDX-License-Identifier: Apache-2.0
+
 import 'package:flutter/foundation.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:belot_score/score.dart';
