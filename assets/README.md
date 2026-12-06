@@ -1,1 +1,0 @@
-Added because the folder cannot be empty.

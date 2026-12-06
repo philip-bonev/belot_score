@@ -4,6 +4,8 @@
 # Miscellaneous
 *.class
 *.lock
+# Keep the app's dependency lockfile in version control for reproducible builds.
+!/pubspec.lock
 *.log
 *.pyc
 *.swp
