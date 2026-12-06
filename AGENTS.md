@@ -91,6 +91,17 @@ a temp directory. Hard-won pitfalls — follow them or the suite will hang:
   animates forever. Use bounded `pump(duration)` calls.
 - Guard `Hive.close()` in `tearDownAll` with `.timeout(...)`.
 
+## Versioning
+
+The app version lives in `pubspec.yaml` (`version: MAJOR.MINOR.PATCH+BUILD`):
+
+- `MAJOR.MINOR.PATCH` is semantic versioning: patch for bug fixes, minor for
+  new features, major for breaking changes/rewrites.
+- `+BUILD` (after the plus) is the build number. It maps to Android's
+  `versionCode` and iOS's build number and **must increase with every store
+  upload** — bump it whenever you bump the version.
+- Tag releases in git as `vMAJOR.MINOR.PATCH` (e.g. `v1.1.0`).
+
 ## Known limitations
 
 - "Finish game" currently clears all scores (same as reset); archiving finished
