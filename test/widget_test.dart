@@ -9,15 +9,17 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hive/hive.dart';
 import 'package:provider/provider.dart';
 
-import 'package:belot_score/score.dart';
+import 'package:belot_score/game.dart';
+import 'package:belot_score/game_session.dart';
 import 'package:belot_score/gamesbloc.dart';
+import 'package:belot_score/score.dart';
 import 'package:belot_score/main.dart' show MyApp;
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   late Directory tempDir;
-  late Box<Score> box;
+  late Box<GameSession> box;
   var boxCounter = 0;
 
   setUpAll(() async {
@@ -25,13 +27,15 @@ void main() {
     tempDir = Directory.systemTemp.createTempSync('belot_score_test');
     Hive.init(tempDir.path);
     Hive.registerAdapter(ScoreAdapter());
+    Hive.registerAdapter(GameAdapter());
+    Hive.registerAdapter(GameSessionAdapter());
   });
 
   setUp(() async {
     // A fresh box per test. Hive futures created inside a widget test's
     // fake-async zone stall once that test ends, so tests must never share a
     // box (or chain Hive operations across tests).
-    box = await Hive.openBox<Score>('scores_${boxCounter++}');
+    box = await Hive.openBox<GameSession>('sessions_${boxCounter++}');
   });
 
   tearDownAll(() async {
@@ -54,7 +58,7 @@ void main() {
   Future<void> pumpApp(WidgetTester tester) async {
     await tester.pumpWidget(
       ChangeNotifierProvider(
-        create: (context) => GamesBloc(scoreBox: box),
+        create: (context) => GamesBloc(sessionBox: box),
         child: const MyApp(),
       ),
     );
@@ -76,6 +80,12 @@ void main() {
     await tester.pump(const Duration(milliseconds: 700));
   }
 
+  /// Starts a session from the welcome screen.
+  Future<void> startSession(WidgetTester tester) async {
+    await tester.tap(find.text('Start a session'));
+    await flushHiveIo(tester);
+  }
+
   Future<void> addScore(WidgetTester tester, String left, String right) async {
     // Open the FAB menu and tap "Add".
     await tester.tap(find.byType(AnimatedIcon));
@@ -90,18 +100,25 @@ void main() {
     await flushHiveIo(tester);
   }
 
-  testWidgets('shows 0 - 0 when there are no scores',
+  testWidgets('shows the welcome screen when there is no session',
       (WidgetTester tester) async {
     await pumpApp(tester);
 
-    // The overall score in the app bar is empty.
-    expect(find.text('0'), findsNWidgets(2));
-    // No score rows yet.
+    expect(find.text('No sessions yet'), findsOneWidget);
+    expect(find.text('Start a session'), findsOneWidget);
+    // No score rows and no FAB menu without a game in progress.
     expect(find.byType(ListTile), findsNothing);
+    expect(find.byType(AnimatedIcon), findsNothing);
   });
 
-  testWidgets('adds a score entry from the dialog', (WidgetTester tester) async {
+  testWidgets('starts a session and adds a score entry',
+      (WidgetTester tester) async {
     await pumpApp(tester);
+    await startSession(tester);
+
+    // The game in progress starts at 0 - 0.
+    expect(find.text('0'), findsNWidgets(2));
+
     await addScore(tester, '13', '60');
 
     // The row shows the entry and the overall score is updated.
@@ -110,9 +127,46 @@ void main() {
     expect(find.text('60'), findsOneWidget);
   });
 
+  testWidgets('asks whether the game is finished at 151 and can continue',
+      (WidgetTester tester) async {
+    await pumpApp(tester);
+    await startSession(tester);
+    await addScore(tester, '151', '0');
+
+    // Reaching 151 asks, and "No" keeps the game going.
+    expect(find.text('Game finished?'), findsOneWidget);
+    await tester.tap(find.text('No'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('151 - 0'), findsOneWidget);
+    expect(find.text('151'), findsOneWidget);
+  });
+
+  testWidgets('finishing a game shows the session summary and can start a new one',
+      (WidgetTester tester) async {
+    await pumpApp(tester);
+    await startSession(tester);
+    await addScore(tester, '151', '0');
+
+    await tester.tap(find.text('Yes'));
+    await flushHiveIo(tester);
+
+    // The finished game stays in the session history.
+    expect(find.text('Session summary'), findsOneWidget);
+    expect(find.text('Games: 1'), findsOneWidget);
+    expect(find.text('Games won: 1 : 0'), findsOneWidget);
+    expect(find.text('Total points: 151 : 0'), findsOneWidget);
+
+    // The next game only starts when the user asks for it.
+    await tester.tap(find.text('Start new game'));
+    await flushHiveIo(tester);
+    expect(find.text('0'), findsNWidgets(2));
+  });
+
   testWidgets('delete asks for confirmation and can be cancelled',
       (WidgetTester tester) async {
     await pumpApp(tester);
+    await startSession(tester);
     await addScore(tester, '5', '10');
 
     // Deleting asks first...
@@ -135,6 +189,7 @@ void main() {
 
   testWidgets('input dialog validates empty values', (WidgetTester tester) async {
     await pumpApp(tester);
+    await startSession(tester);
 
     await tester.tap(find.byType(AnimatedIcon));
     await tester.pumpAndSettle();
@@ -148,5 +203,50 @@ void main() {
     // The dialog stays open and shows a validation error.
     expect(find.text('Required'), findsOneWidget);
     expect(find.text('Points'), findsOneWidget);
+  });
+
+  testWidgets('sessions list shows the history and a session can be deleted',
+      (WidgetTester tester) async {
+    await pumpApp(tester);
+    await startSession(tester);
+    await addScore(tester, '20', '30');
+
+    await tester.tap(find.byTooltip('Sessions'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Session 1'), findsOneWidget);
+    expect(find.textContaining('Games: 1'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Delete session'));
+    await tester.pumpAndSettle();
+    expect(find.text('Delete session?'), findsOneWidget);
+    await tester.tap(find.text('OK'));
+    await flushHiveIo(tester);
+
+    expect(find.text('No sessions yet'), findsOneWidget);
+  });
+
+  testWidgets('starting a new session keeps the old one in the history',
+      (WidgetTester tester) async {
+    await pumpApp(tester);
+    await startSession(tester);
+    await addScore(tester, '20', '30');
+
+    // Open the FAB menu and start a new session from it.
+    await tester.tap(find.byType(AnimatedIcon));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('New session'));
+    await tester.pumpAndSettle();
+    expect(find.text('Start a new session?'), findsOneWidget);
+    await tester.tap(find.text('OK'));
+    await flushHiveIo(tester);
+
+    // The new session is being played now.
+    expect(find.text('0'), findsNWidgets(2));
+
+    await tester.tap(find.byTooltip('Sessions'));
+    await tester.pumpAndSettle();
+    expect(find.text('Session 1'), findsOneWidget);
+    expect(find.text('Session 2'), findsOneWidget);
   });
 }

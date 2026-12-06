@@ -6,10 +6,14 @@ import 'package:belot_score/l10n/app_localizations.dart';
 
 /// Shows a yes/no confirmation dialog.
 /// Returns true if the user confirmed the action, false otherwise.
+///
+/// [confirmLabel] and [cancelLabel] override the default OK/Cancel labels.
 Future<bool> createConfirmDialog(
   BuildContext context, {
   required String title,
   required String message,
+  String? confirmLabel,
+  String? cancelLabel,
 }) async {
   final loc = AppLocalizations.of(context)!;
   final bool? result = await showDialog<bool>(
@@ -21,13 +25,13 @@ Future<bool> createConfirmDialog(
         content: Text(message),
         actions: [
           TextButton(
-            child: Text(loc.buttonOk),
+            child: Text(confirmLabel ?? loc.buttonOk),
             onPressed: () {
               Navigator.pop(context, true);
             },
           ),
           TextButton(
-            child: Text(loc.buttonCancel),
+            child: Text(cancelLabel ?? loc.buttonCancel),
             onPressed: () {
               Navigator.pop(context, false);
             },

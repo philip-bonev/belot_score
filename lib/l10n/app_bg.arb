@@ -3,15 +3,21 @@
     "fabAdd": "Добавяне",
     "fabReset": "Изчистване",
     "fabFinishGame": "Приключване на игра",
+    "fabNewGame": "Нова игра",
+    "fabNewSession": "Нова сесия",
     "scoreTitle": "Точки",
     "scoreLeft": "Ние",
     "scoreRight": "Вие",
     "buttonOk": "ОК",
     "buttonCancel": "Отказ",
+    "buttonYes": "Да",
+    "buttonNo": "Не",
     "rowScoreEdit": "Редакция",
     "rowScoreDelete": "Изтриване",
     "errorDeletingScore": "Грешка при изтриване на резултат: ",
     "errorSavingScore": "Грешка при запазване на резултат: ",
+    "errorSavingSession": "Грешка при запазване на сесия: ",
+    "errorDeletingSession": "Грешка при изтриване на сесия: ",
     "validationRequired": "Задължително",
     "validationInvalidNumber": "Невалидно число",
     "confirmDeleteTitle": "Изтриване на резултат?",
@@ -19,5 +25,81 @@
     "confirmResetTitle": "Изчистване на играта?",
     "confirmResetMessage": "Всички резултати в текущата игра ще бъдат изтрити.",
     "confirmFinishTitle": "Приключване на игра?",
-    "confirmFinishMessage": "Текущата игра ще бъде изчистена и резултатите изтрити."
+    "confirmFinishMessage": "Текущата игра ще бъде приключена и запазена в историята на сесията.",
+    "gameFinishedTitle": "Играта приключи ли?",
+    "gameFinishedMessage": "Едната страна достигна {points} точки. Играта приключи ли?",
+    "@gameFinishedMessage": {
+        "description": "Shown when a side reaches the target score of the game.",
+        "placeholders": {
+            "points": {
+                "type": "int"
+            }
+        }
+    },
+    "sessionsTitle": "Сесии",
+    "sessionLabel": "Сесия {number}",
+    "@sessionLabel": {
+        "description": "Default identity of a session: its sequential number.",
+        "placeholders": {
+            "number": {
+                "type": "int"
+            }
+        }
+    },
+    "sessionSummaryTitle": "Обобщение на сесията",
+    "gameLabel": "Игра {number}",
+    "@gameLabel": {
+        "description": "Number of a game inside a session.",
+        "placeholders": {
+            "number": {
+                "type": "int"
+            }
+        }
+    },
+    "gameInProgress": "В ход",
+    "gamesCount": "Игри: {count}",
+    "@gamesCount": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "gamesWon": "Спечелени игри: {left} : {right}",
+    "@gamesWon": {
+        "placeholders": {
+            "left": {
+                "type": "int"
+            },
+            "right": {
+                "type": "int"
+            }
+        }
+    },
+    "totalPoints": "Общо точки: {left} : {right}",
+    "@totalPoints": {
+        "placeholders": {
+            "left": {
+                "type": "int"
+            },
+            "right": {
+                "type": "int"
+            }
+        }
+    },
+    "startNewGame": "Започни нова игра",
+    "startNewSession": "Започни сесия",
+    "viewSession": "Преглед на сесията",
+    "renameSessionTitle": "Име на сесия",
+    "renameSessionLabel": "Име (по избор)",
+    "deleteSessionTooltip": "Изтриване на сесия",
+    "resetAllData": "Изтриване на всички данни",
+    "noSessionsYet": "Все още няма сесии",
+    "sessionNotFound": "Тази сесия вече не съществува.",
+    "confirmNewSessionTitle": "Започване на нова сесия?",
+    "confirmNewSessionMessage": "Текущата игра ще бъде приключена и запазена в историята, след което започва нова сесия.",
+    "confirmDeleteSessionTitle": "Изтриване на сесия?",
+    "confirmDeleteSessionMessage": "Сесията и всички нейни игри ще бъдат изтрити завинаги.",
+    "confirmResetAllTitle": "Изтриване на всички данни?",
+    "confirmResetAllMessage": "Всички сесии и резултати ще бъдат изтрити завинаги."
 }

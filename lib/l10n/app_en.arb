@@ -3,15 +3,21 @@
     "fabAdd": "Add",
     "fabReset": "Reset",
     "fabFinishGame": "Finish game",
+    "fabNewGame": "New game",
+    "fabNewSession": "New session",
     "scoreTitle": "Points",
     "scoreLeft": "Left points",
     "scoreRight": "Right points",
     "buttonOk": "OK",
     "buttonCancel": "Cancel",
+    "buttonYes": "Yes",
+    "buttonNo": "No",
     "rowScoreEdit": "Edit",
     "rowScoreDelete": "Delete",
     "errorDeletingScore": "Error deleting score: ",
     "errorSavingScore": "Error saving score: ",
+    "errorSavingSession": "Error saving session: ",
+    "errorDeletingSession": "Error deleting session: ",
     "validationRequired": "Required",
     "validationInvalidNumber": "Invalid number",
     "confirmDeleteTitle": "Delete score?",
@@ -19,5 +25,81 @@
     "confirmResetTitle": "Reset game?",
     "confirmResetMessage": "All scores in the current game will be deleted.",
     "confirmFinishTitle": "Finish game?",
-    "confirmFinishMessage": "The current game will be cleared and its scores deleted."
+    "confirmFinishMessage": "The current game will be finished and kept in the session history.",
+    "gameFinishedTitle": "Game finished?",
+    "gameFinishedMessage": "One of the sides reached {points} points. Has the game finished?",
+    "@gameFinishedMessage": {
+        "description": "Shown when a side reaches the target score of the game.",
+        "placeholders": {
+            "points": {
+                "type": "int"
+            }
+        }
+    },
+    "sessionsTitle": "Sessions",
+    "sessionLabel": "Session {number}",
+    "@sessionLabel": {
+        "description": "Default identity of a session: its sequential number.",
+        "placeholders": {
+            "number": {
+                "type": "int"
+            }
+        }
+    },
+    "sessionSummaryTitle": "Session summary",
+    "gameLabel": "Game {number}",
+    "@gameLabel": {
+        "description": "Number of a game inside a session.",
+        "placeholders": {
+            "number": {
+                "type": "int"
+            }
+        }
+    },
+    "gameInProgress": "In progress",
+    "gamesCount": "Games: {count}",
+    "@gamesCount": {
+        "placeholders": {
+            "count": {
+                "type": "int"
+            }
+        }
+    },
+    "gamesWon": "Games won: {left} : {right}",
+    "@gamesWon": {
+        "placeholders": {
+            "left": {
+                "type": "int"
+            },
+            "right": {
+                "type": "int"
+            }
+        }
+    },
+    "totalPoints": "Total points: {left} : {right}",
+    "@totalPoints": {
+        "placeholders": {
+            "left": {
+                "type": "int"
+            },
+            "right": {
+                "type": "int"
+            }
+        }
+    },
+    "startNewGame": "Start new game",
+    "startNewSession": "Start a session",
+    "viewSession": "View session",
+    "renameSessionTitle": "Session name",
+    "renameSessionLabel": "Name (optional)",
+    "deleteSessionTooltip": "Delete session",
+    "resetAllData": "Reset all data",
+    "noSessionsYet": "No sessions yet",
+    "sessionNotFound": "This session no longer exists.",
+    "confirmNewSessionTitle": "Start a new session?",
+    "confirmNewSessionMessage": "The current game will be finished and kept in the history, then a new session starts.",
+    "confirmDeleteSessionTitle": "Delete session?",
+    "confirmDeleteSessionMessage": "The session and all of its games will be permanently deleted.",
+    "confirmResetAllTitle": "Reset all data?",
+    "confirmResetAllMessage": "All sessions and scores will be permanently deleted."
 }

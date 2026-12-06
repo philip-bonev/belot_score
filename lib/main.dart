@@ -7,6 +7,8 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:provider/provider.dart';
 import 'package:belot_score/homepage.dart';
+import 'package:belot_score/game.dart';
+import 'package:belot_score/game_session.dart';
 import 'package:belot_score/score.dart';
 import 'package:belot_score/gamesbloc.dart';
 import 'package:belot_score/error_app.dart';
@@ -17,11 +19,15 @@ void main() async {
 
     await Hive.initFlutter();
     Hive.registerAdapter(ScoreAdapter());
-    await Hive.openBox<Score>(scoreBoxName);
+    Hive.registerAdapter(GameAdapter());
+    Hive.registerAdapter(GameSessionAdapter());
+    final legacyScoreBox = await Hive.openBox<Score>(scoreBoxName);
+    final sessionBox = await Hive.openBox<GameSession>(sessionBoxName);
+    await migrateLegacyScores(legacyScoreBox, sessionBox);
 
     runApp(
       ChangeNotifierProvider(
-        create: (context) => GamesBloc(),
+        create: (context) => GamesBloc(sessionBox: sessionBox),
         child: const MyApp(),
       ),
     );

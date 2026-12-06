@@ -23,36 +23,73 @@ English (`en`) and Bulgarian (`bg`), and follows the system light/dark theme.
 
 ## Architecture
 
-- `lib/main.dart` — bootstrap: initializes Hive, opens the score box, wraps the
-  app in `ChangeNotifierProvider<GamesBloc>`, picks light/dark theme. Startup
+- `lib/main.dart` — bootstrap: initializes Hive, registers the adapters, opens
+  the legacy score box and the session box, migrates old scores, wraps the app
+  in `ChangeNotifierProvider<GamesBloc>`, picks light/dark theme. Startup
   failures render `ErrorApp`.
-- `lib/gamesbloc.dart` — `GamesBloc` (`ChangeNotifier`): score entries and the
-  running total over a Hive box. Owns the `scoreBoxName` constant. Accepts an
-  injected `Box<Score>` (`GamesBloc(scoreBox: ...)`) so tests can isolate state.
+- `lib/gamesbloc.dart` — `GamesBloc` (`ChangeNotifier`): sessions, games and
+  score entries over a Hive box. Owns the `scoreBoxName`/`sessionBoxName`
+  constants, `gameTargetScore` (151) and `migrateLegacyScores`. Accepts an
+  injected `Box<GameSession>` (`GamesBloc(sessionBox: ...)`) so tests can
+  isolate state.
 - `lib/score.dart` — `Score` model (immutable `left`/`right` ints) with a
   generated Hive `TypeAdapter` in `lib/score.g.dart`.
-- `lib/homepage.dart` — main screen: overall score in the AppBar, list of
-  entries, animated FAB menu (add / reset / finish game).
+- `lib/game.dart` — `Game` model: one played game — score entries plus start
+  and finish time (Hive `typeId: 3`, generated `lib/game.g.dart`).
+- `lib/game_session.dart` — `GameSession` model: sequential id, creation time,
+  optional user name, played games (Hive `typeId: 2`, generated
+  `lib/game_session.g.dart`).
+- `lib/homepage.dart` — main screen: current game total in the AppBar with the
+  session label/tally underneath, list of entries, animated FAB menu (add /
+  reset / finish game / new session). Shows the session summary once the game
+  is finished and a welcome screen when no session exists.
+- `lib/sessions_screen.dart` — session history: list (newest first), start a
+  new session, delete a session, reset all data.
+- `lib/session_detail_screen.dart` — one session: totals, every game with its
+  scores, rename/delete the session, start the next game.
+- `lib/session_formatting.dart` — shared session label and date/time helpers.
 - `lib/rowscore.dart` — one score row with edit/delete actions.
 - `lib/inputpointsdialog.dart` — dialog for entering a score pair (validated).
-- `lib/confirmdialog.dart` — generic yes/no confirmation for destructive actions.
+- `lib/confirmdialog.dart` — generic yes/no confirmation (custom button labels
+  optional) for destructive actions.
 - `lib/error_app.dart` — startup error screen.
 - `lib/l10n/` — ARB sources (`app_en.arb`, `app_bg.arb`) and generated
   localization code.
 
-State management is plain `provider` + `ChangeNotifier`. Persistence is a single
-Hive box (`scoreBox`). Do not introduce additional state or storage libraries
-without a strong reason.
+State management is plain `provider` + `ChangeNotifier`. Persistence is Hive: a
+single `sessionBox` of `GameSession`, each holding its `Game`s and their
+`Score` entries. Do not introduce additional state or storage libraries without
+a strong reason.
+
+The app is played in sessions: a session holds one or more games, a game holds
+score entries. When a side reaches `gameTargetScore` (151) the user is asked
+whether the game is finished; finishing a game keeps it in the session history
+and the next game is started manually. Older versions stored a single game's
+scores in `scoreBox`; `migrateLegacyScores` moves that data into session 1 on
+first start.
 
 ## Code generation
 
-- `lib/score.g.dart` is generated from `lib/score.dart` by `hive_generator`
-  (build_runner). Never hand-edit it; regenerate instead. (This actually
-  happened once: pasted imports turned it into invalid Dart.)
+- `lib/score.g.dart`, `lib/game.g.dart` and `lib/game_session.g.dart` are
+  generated from their models by `hive_generator` (build_runner). Never
+  hand-edit them; regenerate instead. (This actually happened once: pasted
+  imports turned `score.g.dart` into invalid Dart.)
 - `lib/l10n/app_localization*.dart` are generated from the `.arb` files and are
   **gitignored** — they appear on every `flutter run`/`flutter build`.
 - New user-facing strings must be added to **both** `app_en.arb` and
   `app_bg.arb`, then regenerated.
+
+## Communication
+
+The project owner writes in Bulgarian. Everything about the code (change
+summaries, explanations, status, questions) must be written **first in English,
+then in Bulgarian**, in that order. Code, comments, commit messages, and
+user-facing strings stay in English unless they are localized strings.
+
+Собственикът на проекта пише на български. Всичко, свързано с кода (обобщения
+на промени, обяснения, статус, въпроси), се пише **първо на английски, след това
+на български**, в този ред. Кодът, коментарите, съобщенията за комити и
+текстовете в приложението остават на английски, освен локализираните низове.
 
 ## Conventions
 
@@ -78,7 +115,8 @@ without a strong reason.
 ## Testing
 
 `test/widget_test.dart` holds widget tests that run against a real Hive box in
-a temp directory. Hard-won pitfalls — follow them or the suite will hang:
+a temp directory; `test/migration_test.dart` covers the legacy score migration
+with plain unit tests. Hard-won pitfalls — follow them or the suite will hang:
 
 - Hive file I/O never completes inside a widget test's fake-async zone. After
   any UI-triggered write/delete, let real time pass with `tester.runAsync(...)`
@@ -90,6 +128,9 @@ a temp directory. Hard-won pitfalls — follow them or the suite will hang:
 - Do not `pumpAndSettle()` while a save is pending — the loading spinner
   animates forever. Use bounded `pump(duration)` calls.
 - Guard `Hive.close()` in `tearDownAll` with `.timeout(...)`.
+- A fresh box has no session yet: widget tests must tap "Start a session" on
+  the welcome screen first. FAB menu items ("Add", "New session", ...) only
+  become tappable after opening the menu with `find.byType(AnimatedIcon)`.
 
 ## Versioning
 
@@ -104,8 +145,9 @@ The app version lives in `pubspec.yaml` (`version: MAJOR.MINOR.PATCH+BUILD`):
 
 ## Known limitations
 
-- "Finish game" currently clears all scores (same as reset); archiving finished
-  games is a planned feature.
+- Session numbers are derived from the highest existing id, so deleting the
+  newest session makes its number available for the next one.
+- Sessions live only on the device; there is no export/backup yet.
 - Upstream Hive is in maintenance mode; a migration to the maintained fork
   (`hive_ce`) may be warranted eventually. The `hive_generator` analyzer
   version warning during builds is harmless.
