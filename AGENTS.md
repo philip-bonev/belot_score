@@ -117,6 +117,10 @@ user-facing strings stay in English unless they are localized strings.
 - Hive schema compatibility: `Score` uses `typeId: 1`, `left` = field 1,
   `right` = field 2. **Never change the typeId or existing field numbers** —
   already-stored boxes would fail to load. Add new fields with new numbers only.
+- **Keep [README.md](README.md) in sync with the project.** Any change to
+  features, commands, project structure, code generation, or versioning must be
+  reflected in the README in the same change — update the relevant section(s)
+  as part of the work, not as an afterthought.
 
 ## Testing
 
